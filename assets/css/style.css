@@ -1,0 +1,218 @@
+#gisvol-map {
+  width: 100%;
+  height: 600px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+
+/* Base custom pin appearance */
+.marker-pin {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+/* Colors by Situation */
+.marker-formacao {
+  background-color: #3b82f6;
+  /* Azul */
+}
+
+.marker-voluntario {
+  background-color: #10b981;
+  /* Verde */
+}
+
+.marker-falecido {
+  background-color: #4b5563;
+  /* Cinza escuro */
+}
+
+.marker-afastado {
+  background-color: #f97316;
+  /* Laranja */
+}
+
+/* Popup adjustments */
+.gisvol-popup-content {
+  font-family: inherit;
+  min-width: 180px;
+}
+
+.gisvol-popup-content h3 {
+  margin: 0 0 5px 0;
+  font-size: 16px;
+  color: #1f2937;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 5px;
+}
+
+.gisvol-popup-content p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.gisvol-popup-content .badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: white;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.badge.formacao {
+  background: #3b82f6;
+}
+
+.badge.voluntario {
+  background: #10b981;
+}
+
+.badge.falecido {
+  background: #4b5563;
+}
+
+.badge.afastado {
+  background: #f97316;
+}
+
+/* Customização dos Grupos de Clusters (Bolinhas grandes numeradas) */
+.cluster-custom {
+  background-clip: padding-box;
+  border-radius: 20px;
+}
+
+.cluster-custom div {
+  width: 30px;
+  height: 30px;
+  margin-left: 5px;
+  margin-top: 5px;
+  text-align: center;
+  border-radius: 15px;
+  font-size: 13px;
+  color: white;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Base transparente clarinha por fora, parte viva por dentro */
+.cluster-formacao {
+  background-color: rgba(59, 130, 246, 0.5);
+}
+
+.cluster-formacao div {
+  background-color: rgba(59, 130, 246, 0.95);
+}
+
+.cluster-voluntario {
+  background-color: rgba(16, 185, 129, 0.5);
+}
+
+.cluster-voluntario div {
+  background-color: rgba(16, 185, 129, 0.95);
+}
+
+.cluster-falecido {
+  background-color: rgba(75, 85, 99, 0.5);
+}
+
+.cluster-falecido div {
+  background-color: rgba(75, 85, 99, 0.95);
+}
+
+.cluster-afastado {
+  background-color: rgba(249, 115, 22, 0.5);
+}
+
+.cluster-afastado div {
+  background-color: rgba(249, 115, 22, 0.95);
+}
+
+/* Rótulo Permanente das Regionais (Leaflet Tooltip sobrepondo o polígono) */
+.regional-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-weight: 200;
+  font-size: 11px;
+  line-height: 1.1;
+  text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.9), -1px -1px 1px rgba(255, 255, 255, 0.9), 1px -1px 1px rgba(255, 255, 255, 0.9), -1px 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Campos de Filtro Acima do Mapa */
+.gisvol-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.gisvol-filter-label {
+  font-weight: bold;
+  color: #4b5563;
+  margin-right: 5px;
+}
+
+.gisvol-filter-wrapper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 200px;
+}
+
+.gisvol-filter-input {
+  width: 100%;
+  padding: 10px 35px 10px 15px; /* Extra padding on right for the clear button */
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.gisvol-clear-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: #9ca3af;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gisvol-clear-btn:hover {
+  color: #374151;
+}
+
+.gisvol-filter-input:focus {
+  border-color: #3b82f6;
+}
+
+/* Cluster da Camada de Faixas Etárias (Roxo Neutro) */
+.cluster-faixaetaria {
+  background-color: rgba(139, 92, 246, 0.5);
+}
+
+.cluster-faixaetaria div {
+  background-color: rgba(139, 92, 246, 0.95);
+}
