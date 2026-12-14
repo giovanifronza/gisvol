@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const API_TOKEN = '8f4a2b9e1c7d6e3f5a0b8c9d2e1f4a7b3c6d9e0f2a5b8c1d4e7f0a3b6c9d2e5f';
     const API_URL = `https://voluntarios.focolares.org.br/fichario/api-mapa/?token=${API_TOKEN}`;
+    const CARTO_API_KEY = 'cb1_5q53_1_37cc1c79a339bbbe9b2bc040'; // Gere gratuitamente em https://carto.com/basemaps/apikey
     const GEOCODE_STORAGE_KEY = 'gisvol_geocode_cache_v1';
 
     // Aliases para distritos, regiões administrativas e grafias alternativas encontradas na base
@@ -23,14 +24,18 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // Camadas de Mapa Base (Basemaps)
-    const mapClaro = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const cartoKeyQuery = CARTO_API_KEY ? `?key=${encodeURIComponent(CARTO_API_KEY)}` : '';
+
+    const mapClaro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${cartoKeyQuery}`, {
         maxZoom: 19,
-        attribution: '© OpenStreetMap'
+        subdomains: 'abcd',
+        attribution: '© OpenStreetMap © CARTO'
     });
 
-    const mapEscuro = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    const mapEscuro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKeyQuery}`, {
         maxZoom: 19,
-        attribution: '© CARTO'
+        subdomains: 'abcd',
+        attribution: '© OpenStreetMap © CARTO'
     });
 
     const mapSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
