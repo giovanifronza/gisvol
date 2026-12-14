@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gisvol Map - Teste Local</title>
+    <title>Mapa dos Voluntários - Brasil</title>
     <!-- CSS Leaflet Integrado (Simulação Head do WordPress) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -34,8 +34,7 @@
 
 <body>
     <div class="container">
-        <h1 style="margin-top: 0">Simulador Local do Mapa dos Voluntários - Gisvol</h1>
-        <!-- <p>Abaixo está o container com ID <code>gisvol-map</code> onde o mapa será renderizado. Tudo funcionará de forma idêntica a quando o shortcode <code>[gisvol_map]</code> for adicionado a uma página do WordPress.</p> -->
+        <h1 style="margin-top: 0">Mapa dos Voluntários de Deus - Gisvol</h1>
 
         <!-- Local onde o Mapa será Injetado via Javascript -->
         <div id="gisvol-map"></div>
@@ -46,9 +45,9 @@
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 
-    <!-- JS Mock Data & Fallbacks -->
+    <!-- JS GeoJSON Fallback & Base de Municípios -->
     <script src="assets/js/regionalData.js"></script>
-    <script src="assets/js/mockData.js"></script>
+    <script src="assets/js/municipiosBR.js"></script>
 
     <!-- JS Custom Map Logic -->
     <script src="assets/js/map.js"></script>

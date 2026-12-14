@@ -32,11 +32,11 @@ function gisvol_map_enqueue_scripts() {
     // Fallback GeoJSON Array Data para contingência Local/CORS
     wp_enqueue_script('gisvol-regional-data', plugin_dir_url(__FILE__) . 'assets/js/regionalData.js', array(), '1.0.0', true);
 
-    // Mock Data (temporário até a API real estar pronta)
-    wp_enqueue_script('gisvol-mock-data', plugin_dir_url(__FILE__) . 'assets/js/mockData.js', array(), '1.0.0', true);
+    // Base local de coordenadas dos municípios brasileiros (IBGE)
+    wp_enqueue_script('gisvol-municipios-br', plugin_dir_url(__FILE__) . 'assets/js/municipiosBR.js', array(), '1.0.0', true);
     
     // Core Map JS
-    wp_enqueue_script('gisvol-map-js', plugin_dir_url(__FILE__) . 'assets/js/map.js', array('leaflet-js', 'leaflet-markercluster-js', 'turf-js', 'gisvol-regional-data', 'gisvol-mock-data'), '1.0.0', true);
+    wp_enqueue_script('gisvol-map-js', plugin_dir_url(__FILE__) . 'assets/js/map.js', array('leaflet-js', 'leaflet-markercluster-js', 'turf-js', 'gisvol-regional-data', 'gisvol-municipios-br'), '1.1.0', true);
 }
 add_action('wp_enqueue_scripts', 'gisvol_map_enqueue_scripts');
 

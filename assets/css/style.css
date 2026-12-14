@@ -31,57 +31,6 @@
   /* Cinza escuro */
 }
 
-.marker-afastado {
-  background-color: #f97316;
-  /* Laranja */
-}
-
-/* Popup adjustments */
-.gisvol-popup-content {
-  font-family: inherit;
-  min-width: 180px;
-}
-
-.gisvol-popup-content h3 {
-  margin: 0 0 5px 0;
-  font-size: 16px;
-  color: #1f2937;
-  border-bottom: 1px solid #e5e7eb;
-  padding-bottom: 5px;
-}
-
-.gisvol-popup-content p {
-  margin: 4px 0;
-  font-size: 14px;
-  color: #4b5563;
-}
-
-.gisvol-popup-content .badge {
-  display: inline-block;
-  padding: 2px 6px;
-  border-radius: 12px;
-  font-size: 11px;
-  color: white;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-
-.badge.formacao {
-  background: #3b82f6;
-}
-
-.badge.voluntario {
-  background: #10b981;
-}
-
-.badge.falecido {
-  background: #4b5563;
-}
-
-.badge.afastado {
-  background: #f97316;
-}
-
 /* Customização dos Grupos de Clusters (Bolinhas grandes numeradas) */
 .cluster-custom {
   background-clip: padding-box;
@@ -126,14 +75,6 @@
 
 .cluster-falecido div {
   background-color: rgba(75, 85, 99, 0.95);
-}
-
-.cluster-afastado {
-  background-color: rgba(249, 115, 22, 0.5);
-}
-
-.cluster-afastado div {
-  background-color: rgba(249, 115, 22, 0.95);
 }
 
 /* Rótulo Permanente das Regionais (Leaflet Tooltip sobrepondo o polígono) */
@@ -215,4 +156,27 @@
 
 .cluster-faixaetaria div {
   background-color: rgba(139, 92, 246, 0.95);
+}
+
+/* Banner de carregamento / erro sobre o mapa */
+.gisvol-status-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1f2937;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+}
+
+.gisvol-status-banner.is-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
 }
