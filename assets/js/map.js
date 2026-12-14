@@ -2,6 +2,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const mapElement = document.getElementById("gisvol-map");
     if (!mapElement) return;
 
+    // Garante container flexível para o mapa ocupar 100% da área disponível no WP
+    let wrapperElement = mapElement.closest('.gisvol-wrapper');
+    if (!wrapperElement) {
+        wrapperElement = document.createElement('div');
+        wrapperElement.className = 'gisvol-wrapper';
+        mapElement.parentNode.insertBefore(wrapperElement, mapElement);
+        wrapperElement.appendChild(mapElement);
+    }
+
     const API_TOKEN = '8f4a2b9e1c7d6e3f5a0b8c9d2e1f4a7b3c6d9e0f2a5b8c1d4e7f0a3b6c9d2e5f';
     const API_URL = `https://voluntarios.focolares.org.br/fichario/api-mapa/?token=${API_TOKEN}`;
     const CARTO_API_KEY = 'cb1_5q53_1_37cc1c79a339bbbe9b2bc040'; // Gere gratuitamente em https://carto.com/basemaps/apikey
@@ -61,6 +70,20 @@ document.addEventListener("DOMContentLoaded", () => {
         zoom: 4,
         layers: [mapClaro]
     });
+
+    // Mantém o tamanho do mapa sincronizado com a div (especialmente no WP e ao recolher filtros)
+    const refreshMapSize = () => {
+        map.invalidateSize({ animate: false });
+    };
+
+    if (typeof ResizeObserver !== 'undefined') {
+        const resizeObserver = new ResizeObserver(() => {
+            refreshMapSize();
+        });
+        resizeObserver.observe(mapElement);
+    }
+    window.addEventListener('resize', refreshMapSize);
+    requestAnimationFrame(refreshMapSize);
 
     // Adiciona barra de escala ao mapa
     L.control.scale({ imperial: false, metric: true, position: 'bottomleft' }).addTo(map);
@@ -494,7 +517,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const createFilterUI = () => {
-        const existingFilters = mapElement.parentNode.querySelector('.gisvol-filters');
+        const existingFilters = wrapperElement.querySelector('.gisvol-filters');
         if (existingFilters) {
             return;
         }
@@ -502,10 +525,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const filtersDiv = document.createElement("div");
         filtersDiv.className = "gisvol-filters";
 
+        const headerDiv = document.createElement("div");
+        headerDiv.className = "gisvol-filters-header";
+
         const labelText = document.createElement("span");
         labelText.className = "gisvol-filter-label";
-        labelText.innerText = "Filtros:";
-        filtersDiv.appendChild(labelText);
+        labelText.innerText = "Filtros";
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "gisvol-filter-toggle";
+        toggleBtn.setAttribute("aria-expanded", "true");
+        toggleBtn.innerText = "Recolher ▲";
+
+        headerDiv.appendChild(labelText);
+        headerDiv.appendChild(toggleBtn);
+        filtersDiv.appendChild(headerDiv);
+
+        const fieldsDiv = document.createElement("div");
+        fieldsDiv.className = "gisvol-filter-fields";
 
         const createInputGroup = (id, placeholder) => {
             const wrapper = document.createElement("div");
@@ -543,12 +581,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
         regionalWrapper.appendChild(regionalSelect);
 
-        filtersDiv.appendChild(regionalWrapper);
-        filtersDiv.appendChild(cityGroup.wrapper);
+        fieldsDiv.appendChild(regionalWrapper);
+        fieldsDiv.appendChild(cityGroup.wrapper);
+        filtersDiv.appendChild(fieldsDiv);
 
-        mapElement.parentNode.insertBefore(filtersDiv, mapElement);
+        wrapperElement.insertBefore(filtersDiv, mapElement);
+
+        const updateFilterHeaderLabel = () => {
+            const isCollapsed = filtersDiv.classList.contains("is-collapsed");
+            const hasActiveFilter = Boolean(cityGroup.input.value.trim() || regionalSelect.value);
+            labelText.innerText = (isCollapsed && hasActiveFilter) ? "Filtros (ativos)" : "Filtros";
+        };
+
+        toggleBtn.addEventListener("click", () => {
+            const collapsed = filtersDiv.classList.toggle("is-collapsed");
+            toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            toggleBtn.innerText = collapsed ? "Mostrar ▼" : "Recolher ▲";
+            updateFilterHeaderLabel();
+            requestAnimationFrame(refreshMapSize);
+        });
 
         const debouncedRender = () => {
+            updateFilterHeaderLabel();
             renderMarkers(cityGroup.input.value, regionalSelect.value);
         };
 
