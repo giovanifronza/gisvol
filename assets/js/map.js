@@ -26,13 +26,13 @@ document.addEventListener("DOMContentLoaded", () => {
     // Camadas de Mapa Base (Basemaps)
     const cartoKeyQuery = CARTO_API_KEY ? `?key=${encodeURIComponent(CARTO_API_KEY)}` : '';
 
-    const mapClaro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=${cartoKeyQuery}`, {
+    const mapClaro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png${cartoKeyQuery}`, {
         maxZoom: 19,
         subdomains: 'abcd',
         attribution: '© OpenStreetMap © CARTO'
     });
 
-    const mapEscuro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKeyQuery}`, {
+    const mapEscuro = L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png${cartoKeyQuery}`, {
         maxZoom: 19,
         subdomains: 'abcd',
         attribution: '© OpenStreetMap © CARTO'
@@ -330,6 +330,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // === CONTROLE ESPACIAL GEOJSON ===
     let regionaisGeoJSON = null;
+    const regionalLayersByName = {};
 
     const loadRegionais = async () => {
         try {
@@ -378,6 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 },
                 onEachFeature: function (feature, layer) {
                     if (feature.properties && feature.properties.nome) {
+                        regionalLayersByName[feature.properties.nome] = layer;
                         const color = getColorForRegional(feature.properties.nome);
                         const darkColor = getDarkColorForText(color);
                         layer.bindTooltip(`<span style="color: ${darkColor}; font-weight: 500;">${feature.properties.nome}</span>`, {
@@ -415,10 +417,86 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let allVolunteers = [];
 
+    const fitMapToClusters = () => {
+        const globalBounds = L.latLngBounds();
+        Object.keys(ufClusters).forEach(sitKey => {
+            Object.values(ufClusters[sitKey]).forEach(cluster => {
+                const clusterBounds = cluster.getBounds();
+                if (clusterBounds && clusterBounds.isValid()) {
+                    globalBounds.extend(clusterBounds);
+                }
+            });
+        });
+
+        if (globalBounds.isValid()) {
+            map.fitBounds(globalBounds, { padding: [50, 50], maxZoom: 15 });
+        }
+    };
+
+    const highlightRegionalPolygon = (selectedRegional) => {
+        Object.entries(regionalLayersByName).forEach(([nome, layer]) => {
+            const isSelected = Boolean(selectedRegional && nome === selectedRegional);
+            layer.setStyle({
+                weight: isSelected ? 3 : 2,
+                opacity: isSelected ? 1 : (selectedRegional ? 0.45 : 0.8),
+                fillOpacity: isSelected ? 0.2 : (selectedRegional ? 0.04 : 0.1)
+            });
+        });
+    };
+
+    const zoomToRegional = (selectedRegional) => {
+        highlightRegionalPolygon(selectedRegional);
+
+        if (!selectedRegional) {
+            fitMapToClusters();
+            return;
+        }
+
+        const regionalLayer = regionalLayersByName[selectedRegional];
+        if (regionalLayer && typeof regionalLayer.getBounds === 'function') {
+            const bounds = regionalLayer.getBounds();
+            if (bounds && bounds.isValid()) {
+                map.fitBounds(bounds, { padding: [30, 30], maxZoom: 12 });
+                return;
+            }
+        }
+
+        fitMapToClusters();
+    };
+
+    const populateRegionalOptions = (regionalSelect) => {
+        if (!regionalSelect) return;
+        const previousValue = regionalSelect.value;
+
+        const regionaisSet = new Set(Object.keys(regionalLayersByName));
+        allVolunteers.forEach(v => {
+            if (v._resolvedRegional) regionaisSet.add(v._resolvedRegional);
+        });
+        const regionaisUnicas = Array.from(regionaisSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+        regionalSelect.innerHTML = '';
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.innerText = "Todos os Regionais / Territórios";
+        regionalSelect.appendChild(defaultOption);
+
+        regionaisUnicas.forEach(reg => {
+            const opt = document.createElement("option");
+            opt.value = reg;
+            opt.innerText = reg;
+            regionalSelect.appendChild(opt);
+        });
+
+        if (previousValue && regionaisSet.has(previousValue)) {
+            regionalSelect.value = previousValue;
+        }
+    };
+
     const createFilterUI = () => {
         const existingFilters = mapElement.parentNode.querySelector('.gisvol-filters');
         if (existingFilters) {
-            existingFilters.remove();
+            return;
         }
 
         const filtersDiv = document.createElement("div");
@@ -454,35 +532,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const cityGroup = createInputGroup("gisvol-filter-city", "Buscar por cidade...");
 
-        const regionaisSet = new Set();
-        allVolunteers.forEach(v => {
-            if (v._resolvedRegional) regionaisSet.add(v._resolvedRegional);
-        });
-        const regionaisUnicas = Array.from(regionaisSet).sort();
-
         const regionalWrapper = document.createElement("div");
         regionalWrapper.className = "gisvol-filter-wrapper";
 
         const regionalSelect = document.createElement("select");
         regionalSelect.className = "gisvol-filter-input";
         regionalSelect.id = "gisvol-filter-regional";
-
-        const defaultOption = document.createElement("option");
-        defaultOption.value = "";
-        defaultOption.innerText = "Todas as Regionais";
-        regionalSelect.appendChild(defaultOption);
-
-        regionaisUnicas.forEach(reg => {
-            const opt = document.createElement("option");
-            opt.value = reg;
-            opt.innerText = reg;
-            regionalSelect.appendChild(opt);
-        });
+        regionalSelect.setAttribute("aria-label", "Filtrar por Regional ou Território");
+        populateRegionalOptions(regionalSelect);
 
         regionalWrapper.appendChild(regionalSelect);
 
-        filtersDiv.appendChild(cityGroup.wrapper);
         filtersDiv.appendChild(regionalWrapper);
+        filtersDiv.appendChild(cityGroup.wrapper);
 
         mapElement.parentNode.insertBefore(filtersDiv, mapElement);
 
@@ -505,7 +567,10 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         setupEvents(cityGroup);
-        regionalSelect.addEventListener("change", debouncedRender);
+        regionalSelect.addEventListener("change", () => {
+            debouncedRender();
+            zoomToRegional(regionalSelect.value);
+        });
     };
 
     const renderMarkers = (filterCity = "", filterRegional = "") => {
@@ -613,8 +678,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const loadData = async () => {
         setStatus("Carregando mapa e dados da API...");
 
-        // 1. Carrega Polígonos do GeoJSON
+        // 1. Carrega Polígonos do GeoJSON e monta o combobox de Regionais/Territórios
         await loadRegionais();
+        createFilterUI();
 
         // 2. Consome os dados diretamente da API
         let rawData = [];
@@ -644,24 +710,19 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        // 4. Cria a UI e renderiza a primeira vez sem filtros
-        createFilterUI();
-        renderMarkers("", "");
+        // 4. Atualiza as opções do combobox e renderiza respeitando eventuais filtros ativos
+        const regionalSelect = document.getElementById("gisvol-filter-regional");
+        const cityInput = document.getElementById("gisvol-filter-city");
+        populateRegionalOptions(regionalSelect);
+
+        const currentRegional = regionalSelect ? regionalSelect.value : "";
+        const currentCity = cityInput ? cityInput.value : "";
+        renderMarkers(currentCity, currentRegional);
         setStatus(null);
 
-        // 5. Ajusta o zoom para caber todos os pontos na tela ao carregar
-        const globalBounds = L.latLngBounds();
-        Object.keys(ufClusters).forEach(sitKey => {
-            Object.values(ufClusters[sitKey]).forEach(cluster => {
-                const clusterBounds = cluster.getBounds();
-                if (clusterBounds && clusterBounds.isValid()) {
-                    globalBounds.extend(clusterBounds);
-                }
-            });
-        });
-
-        if (globalBounds.isValid()) {
-            map.fitBounds(globalBounds, { padding: [50, 50], maxZoom: 15 });
+        // 5. Ajusta o zoom para caber todos os pontos na tela ao carregar (se nenhum regional estiver selecionado)
+        if (!currentRegional) {
+            fitMapToClusters();
         }
     };
 
