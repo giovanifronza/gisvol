@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Mapa Gisvol
+ * Plugin Name: Mapa dos Voluntários
  * Description: Mapa interativo em Leaflet com clusters e variação de dados. Adicione o shortcode [gisvol_map] em qualquer página do WordPress para exibir o mapa.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Equipe CNV
  */
 
@@ -20,7 +20,7 @@ function gisvol_map_enqueue_scripts() {
     wp_enqueue_style('leaflet-markercluster-default-css', 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css', array(), '1.5.3');
     
     // Custom CSS
-    wp_enqueue_style('gisvol-map-css', plugin_dir_url(__FILE__) . 'assets/css/style.css', array(), '1.2.0');
+    wp_enqueue_style('gisvol-map-css', plugin_dir_url(__FILE__) . 'assets/css/style.css', array(), '1.3.0');
 
     // Leaflet JS via CDN
     wp_enqueue_script('leaflet-js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', array(), '1.9.4', true);
@@ -36,7 +36,7 @@ function gisvol_map_enqueue_scripts() {
     wp_enqueue_script('gisvol-municipios-br', plugin_dir_url(__FILE__) . 'assets/js/municipiosBR.js', array(), '1.0.0', true);
     
     // Core Map JS
-    wp_enqueue_script('gisvol-map-js', plugin_dir_url(__FILE__) . 'assets/js/map.js', array('leaflet-js', 'leaflet-markercluster-js', 'turf-js', 'gisvol-regional-data', 'gisvol-municipios-br'), '1.2.0', true);
+    wp_enqueue_script('gisvol-map-js', plugin_dir_url(__FILE__) . 'assets/js/map.js', array('leaflet-js', 'leaflet-markercluster-js', 'turf-js', 'gisvol-regional-data', 'gisvol-municipios-br'), '1.3.0', true);
 }
 add_action('wp_enqueue_scripts', 'gisvol_map_enqueue_scripts');
 

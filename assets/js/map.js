@@ -124,8 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const overlayMaps = {
         "<span style='color: #10b981;'><b>■</b></span> Voluntários": layerVoluntario,
         "<span style='color: #eab308;'><b>■</b></span> Em Formação": layerFormacao,
-        "<span style='color: #8b5cf6;'><b>■</b></span> Média Etária": layerFaixaEtaria,
-        "<span style='color: #3b82f6;'><b>■</b></span> Mariápolis Celeste": layerFalecido
+        "<span style='color: #3b82f6;'><b>■</b></span> Mariápolis Celeste": layerFalecido,
+        "<span style='color: #8b5cf6;'><b>■</b></span> Média Etária": layerFaixaEtaria
     };
     const layerControl = L.control.layers(baseMaps, overlayMaps, { collapsed: true, position: 'topright' }).addTo(map);
 
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     let tooltipText = 'Total de registros';
 
                     if (targetSit === 'faixaetaria') {
-                        tooltipText = 'Média de idade';
+                        tooltipText = 'Média etária';
                         const markers = clusterNode.getAllChildMarkers();
                         let totalAge = 0;
                         let validAges = 0;
@@ -208,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Função de criação de ícone para a Camada de Faixa Etária usando HSL
     const createCustomIconAge = (idadeStr, sitClass) => {
         const idade = parseInt(idadeStr, 10) || 0;
-        let baseHue = 150; // Verde padrão (Voluntário)
+        let baseHue = 280; // Lilás
         if (sitClass === 'formacao') baseHue = 210; // Azul (Formação)
 
         let lightness = 85;
@@ -516,6 +516,105 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    let summaryPanel;
+    let summaryTitle;
+    const summaryValues = {};
+
+    const createSummaryPanel = () => {
+        if (summaryPanel) return;
+
+        summaryPanel = document.createElement("section");
+        summaryPanel.className = "gisvol-summary";
+        summaryPanel.setAttribute("aria-label", "Totais dos dados exibidos no mapa");
+
+        const header = document.createElement("div");
+        header.className = "gisvol-summary-header";
+
+        summaryTitle = document.createElement("p");
+        summaryTitle.className = "gisvol-summary-title";
+        summaryTitle.textContent = "Total Nacional";
+
+        const toggleButton = document.createElement("button");
+        toggleButton.type = "button";
+        toggleButton.className = "gisvol-summary-toggle";
+        toggleButton.setAttribute("aria-expanded", "true");
+        toggleButton.setAttribute("aria-label", "Recolher totalizadores");
+        toggleButton.textContent = "▲";
+
+        header.append(summaryTitle, toggleButton);
+
+        const list = document.createElement("dl");
+        list.className = "gisvol-summary-list";
+        [
+            ["volunteers", "Voluntários"],
+            ["formation", "Em formação"],
+            ["deceased", "Falecidos"],
+            ["age", "Média etária"]
+        ].forEach(([key, label]) => {
+            const row = document.createElement("div");
+            row.className = "gisvol-summary-row";
+            const term = document.createElement("dt");
+            term.textContent = label;
+            const value = document.createElement("dd");
+            value.textContent = "—";
+            summaryValues[key] = value;
+            row.append(term, value);
+            list.appendChild(row);
+        });
+
+        summaryPanel.append(header, list);
+        mapElement.appendChild(summaryPanel);
+        L.DomEvent.disableClickPropagation(summaryPanel);
+        L.DomEvent.disableScrollPropagation(summaryPanel);
+
+        toggleButton.addEventListener("click", () => {
+            const isCollapsed = summaryPanel.classList.toggle("is-collapsed");
+            toggleButton.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+            toggleButton.setAttribute("aria-label", isCollapsed ? "Reabrir totalizadores" : "Recolher totalizadores");
+            toggleButton.textContent = isCollapsed ? "▼" : "▲";
+            summaryTitle.textContent = isCollapsed ? "Totais" : summaryTitle.dataset.fullTitle || "Total Nacional";
+        });
+    };
+
+    const updateSummaryPanel = (items, filterCity, filterRegional) => {
+        if (!summaryPanel) return;
+
+        const cityName = filterCity.trim();
+        const matchingRegionals = new Set(items.map(item => item._resolvedRegional).filter(Boolean));
+        const inferredRegional = cityName && matchingRegionals.size === 1 ? matchingRegionals.values().next().value : "";
+        const fullTitle = filterRegional || inferredRegional || (cityName ? `Cidade: ${cityName}` : "Total Nacional");
+        summaryTitle.dataset.fullTitle = fullTitle;
+        if (!summaryPanel.classList.contains("is-collapsed")) {
+            summaryTitle.textContent = fullTitle;
+        }
+
+        let volunteers = 0;
+        let formation = 0;
+        let deceased = 0;
+        let ageTotal = 0;
+        let ageCount = 0;
+
+        items.forEach(item => {
+            const total = Math.max(1, parseInt(item.total, 10) || 1);
+            const age = parseInt(item.idade, 10) || 0;
+            const sitKey = getSituacaoKey(item.situacao);
+
+            if (sitKey === "voluntario") volunteers += total;
+            if (sitKey === "formacao") formation += total;
+            if (sitKey === "falecido") deceased += total;
+            if ((sitKey === "voluntario" || sitKey === "formacao") && age > 0) {
+                ageTotal += age * total;
+                ageCount += total;
+            }
+        });
+
+        const numberFormat = new Intl.NumberFormat("pt-BR");
+        summaryValues.volunteers.textContent = numberFormat.format(volunteers);
+        summaryValues.formation.textContent = numberFormat.format(formation);
+        summaryValues.age.textContent = ageCount ? `${(ageTotal / ageCount).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} anos` : "—";
+        summaryValues.deceased.textContent = numberFormat.format(deceased);
+    };
+
     const createFilterUI = () => {
         const existingFilters = wrapperElement.querySelector('.gisvol-filters');
         if (existingFilters) {
@@ -586,6 +685,7 @@ document.addEventListener("DOMContentLoaded", () => {
         filtersDiv.appendChild(fieldsDiv);
 
         wrapperElement.insertBefore(filtersDiv, mapElement);
+        createSummaryPanel();
 
         const updateFilterHeaderLabel = () => {
             const isCollapsed = filtersDiv.classList.contains("is-collapsed");
@@ -596,7 +696,7 @@ document.addEventListener("DOMContentLoaded", () => {
         toggleBtn.addEventListener("click", () => {
             const collapsed = filtersDiv.classList.toggle("is-collapsed");
             toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
-            toggleBtn.innerText = collapsed ? "Mostrar ▼" : "Recolher ▲";
+            toggleBtn.innerText = collapsed ? "▼" : "▲";
             updateFilterHeaderLabel();
             requestAnimationFrame(refreshMapSize);
         });
@@ -637,6 +737,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const fc = normalizeCityName(filterCity, "");
         const fr = filterRegional.trim();
+        const matchingItems = allVolunteers.filter(item => {
+            const hasCity = fc === "" || item._normalizedCity.includes(fc);
+            const hasRegional = fr === "" || item._resolvedRegional === fr;
+            return hasCity && hasRegional && !isIgnoredSituacao(item.situacao);
+        });
+        updateSummaryPanel(matchingItems, filterCity, fr);
 
         const batches = {
             'voluntario': {},
