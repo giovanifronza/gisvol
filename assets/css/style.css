@@ -1,7 +1,7 @@
 .gisvol-wrapper {
   width: 100%;
   height: 100%;
-  min-height: 600px;
+  min-height: 720px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -27,7 +27,7 @@
 
 /* Colors by Situation */
 .marker-formacao {
-  background-color: #3b82f6;
+  background-color: #eab308;
   /* Azul */
 }
 
@@ -37,7 +37,7 @@
 }
 
 .marker-falecido {
-  background-color: #4b5563;
+  background-color: #3b82f6;
   /* Cinza escuro */
 }
 
@@ -64,11 +64,11 @@
 
 /* Base transparente clarinha por fora, parte viva por dentro */
 .cluster-formacao {
-  background-color: rgba(59, 130, 246, 0.5);
+  background-color: rgba(250, 200, 59, 0.5);
 }
 
 .cluster-formacao div {
-  background-color: rgba(59, 130, 246, 0.95);
+  background-color: rgba(250, 200, 59, 0.95);
 }
 
 .cluster-voluntario {
@@ -80,11 +80,11 @@
 }
 
 .cluster-falecido {
-  background-color: rgba(75, 85, 99, 0.5);
+  background-color: rgba(59, 130, 246, 0.5);
 }
 
 .cluster-falecido div {
-  background-color: rgba(75, 85, 99, 0.95);
+  background-color: rgba(59, 130, 246, 0.95);
 }
 
 /* Rótulo Permanente das Regionais (Leaflet Tooltip sobrepondo o polígono) */
@@ -137,7 +137,7 @@
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 300;
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s;
 }
@@ -222,7 +222,7 @@
   padding: 8px 16px;
   border-radius: 6px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 300;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   pointer-events: none;
 }
@@ -231,4 +231,8 @@
   background: #fef2f2;
   color: #b91c1c;
   border: 1px solid #fecaca;
+}
+
+.post-content label:has(.leaflet-control-layers-selector) {
+  font-weight: 300;
 }

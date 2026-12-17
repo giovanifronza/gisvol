@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Mapa Gisvol
  * Description: Mapa interativo em Leaflet com clusters e variação de dados. Adicione o shortcode [gisvol_map] em qualquer página do WordPress para exibir o mapa.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Equipe CNV
  */
 

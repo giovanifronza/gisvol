@@ -123,11 +123,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // Controle lateral de camadas (Janela de Filtros)
     const overlayMaps = {
         "<span style='color: #10b981;'><b>■</b></span> Voluntários": layerVoluntario,
-        "<span style='color: #3b82f6;'><b>■</b></span> Em Formação": layerFormacao,
-        "<span style='color: #8b5cf6;'><b>■ Média Etária</span>": layerFaixaEtaria,
-        "<span style='color: #4b5563;'><b>■</b></span> Mariápolis Celeste": layerFalecido
+        "<span style='color: #eab308;'><b>■</b></span> Em Formação": layerFormacao,
+        "<span style='color: #8b5cf6;'><b>■</b></span> Média Etária": layerFaixaEtaria,
+        "<span style='color: #3b82f6;'><b>■</b></span> Mariápolis Celeste": layerFalecido
     };
-    const layerControl = L.control.layers(baseMaps, overlayMaps, { collapsed: false, position: 'topright' }).addTo(map);
+    const layerControl = L.control.layers(baseMaps, overlayMaps, { collapsed: true, position: 'topright' }).addTo(map);
 
     // Dicionário para armazenar ClusterGroups segregados por Situação e por Regional
     const ufClusters = {
@@ -568,7 +568,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return { wrapper, input, clearBtn };
         };
 
-        const cityGroup = createInputGroup("gisvol-filter-city", "Buscar por cidade...");
+        const cityGroup = createInputGroup("gisvol-filter-city", "Filtrar por cidade...");
 
         const regionalWrapper = document.createElement("div");
         regionalWrapper.className = "gisvol-filter-wrapper";
